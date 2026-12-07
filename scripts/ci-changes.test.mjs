@@ -30,6 +30,8 @@ describe("classifyChanges", () => {
       ".github/workflows/ci.yml",
       "scripts/ci-changes.mjs",
       "scripts/ci-changes.test.mjs",
+      "scripts/ci-install-playwright.sh",
+      "scripts/ci-install-playwright.test.mjs",
       "scripts/ci-policy.mjs",
       "scripts/ci-policy.test.mjs",
       "scripts/packagist-sync.mjs",
