@@ -53,6 +53,41 @@ import { apiFetch } from "../http/fetcher";
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
+const getHeaders = (
+  ...sources: (
+    | RequestInit["headers"]
+    | Record<string, string | number | boolean | bigint | readonly string[] | undefined>
+  )[]
+) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries =
+      source instanceof Headers
+        ? source.entries()
+        : Symbol.iterator in source
+          ? Array.from(
+              source as Iterable<Iterable<string>>,
+              (entry) => Array.from(entry) as [string, string],
+            )
+          : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(
+              source,
+            );
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase()))
+        layer.push([name, typeof value === "object" ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<
+    RequestInit["headers"],
+    Record<string, unknown>
+  >;
+};
+
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
   for (const key of Object.keys(query)) {
@@ -154,6 +189,7 @@ export const getListAdminUsersQueryOptions = <
 export type ListAdminUsersQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminUsers>>>;
 export type ListAdminUsersQueryError = Problem;
 
+/** Search and cursor-page through safe User identity and role metadata. Requires users.view. */
 export function useListAdminUsers<
   TData = Awaited<ReturnType<typeof listAdminUsers>>,
   TError = Problem,
@@ -173,6 +209,7 @@ export function useListAdminUsers<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** Search and cursor-page through safe User identity and role metadata. Requires users.view. */
 export function useListAdminUsers<
   TData = Awaited<ReturnType<typeof listAdminUsers>>,
   TError = Problem,
@@ -192,6 +229,7 @@ export function useListAdminUsers<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** Search and cursor-page through safe User identity and role metadata. Requires users.view. */
 export function useListAdminUsers<
   TData = Awaited<ReturnType<typeof listAdminUsers>>,
   TError = Problem,
@@ -203,7 +241,7 @@ export function useListAdminUsers<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
+/** Search and cursor-page through safe User identity and role metadata. Requires users.view. */
 export function useListAdminUsers<
   TData = Awaited<ReturnType<typeof listAdminUsers>>,
   TError = Problem,
@@ -282,29 +320,10 @@ export const updateAdminUserRole = async (
   updateAdminUserRoleRequest: UpdateAdminUserRoleRequest,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<updateAdminUserRoleResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
   return apiFetch<updateAdminUserRoleResponse>(getUpdateAdminUserRoleUrl(id), {
     ...options,
     method: "PATCH",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
     body: JSON.stringify(updateAdminUserRoleRequest),
   });
 };
@@ -354,6 +373,7 @@ export type UpdateAdminUserRoleMutationBody = UpdateAdminUserRoleRequest;
 export type UpdateAdminUserRoleMutationError = Problem | UpdateAdminUserRole409 | ValidationProblem;
 export type UpdateAdminUserRoleMutationVariables = { id: string; data: UpdateAdminUserRoleRequest };
 
+/** Replace another User's canonical role. Requires users.manage. */
 export const useUpdateAdminUserRole = <
   TError = Problem | UpdateAdminUserRole409 | ValidationProblem,
   TContext = unknown,
@@ -433,6 +453,7 @@ export type GetAuthCapabilitiesQueryResult = NonNullable<
 >;
 export type GetAuthCapabilitiesQueryError = unknown;
 
+/** Public authentication capabilities controlled by Laravel deployment configuration. */
 export function useGetAuthCapabilities<
   TData = Awaited<ReturnType<typeof getAuthCapabilities>>,
   TError = unknown,
@@ -453,6 +474,7 @@ export function useGetAuthCapabilities<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** Public authentication capabilities controlled by Laravel deployment configuration. */
 export function useGetAuthCapabilities<
   TData = Awaited<ReturnType<typeof getAuthCapabilities>>,
   TError = unknown,
@@ -473,6 +495,7 @@ export function useGetAuthCapabilities<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** Public authentication capabilities controlled by Laravel deployment configuration. */
 export function useGetAuthCapabilities<
   TData = Awaited<ReturnType<typeof getAuthCapabilities>>,
   TError = unknown,
@@ -485,7 +508,7 @@ export function useGetAuthCapabilities<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
+/** Public authentication capabilities controlled by Laravel deployment configuration. */
 export function useGetAuthCapabilities<
   TData = Awaited<ReturnType<typeof getAuthCapabilities>>,
   TError = unknown,
@@ -592,6 +615,7 @@ export type ResendEmailVerificationMutationResult = NonNullable<
 
 export type ResendEmailVerificationMutationError = Problem;
 
+/** Resend the email verification notification to the authenticated user. */
 export const useResendEmailVerification = <TError = Problem, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
@@ -707,6 +731,7 @@ export const getVerifyEmailQueryOptions = <
 export type VerifyEmailQueryResult = NonNullable<Awaited<ReturnType<typeof verifyEmail>>>;
 export type VerifyEmailQueryError = void | Problem;
 
+/** Verify the authenticated user's email through a temporary signed link and redirect to the SPA. */
 export function useVerifyEmail<
   TData = Awaited<ReturnType<typeof verifyEmail>>,
   TError = void | Problem,
@@ -728,6 +753,7 @@ export function useVerifyEmail<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** Verify the authenticated user's email through a temporary signed link and redirect to the SPA. */
 export function useVerifyEmail<
   TData = Awaited<ReturnType<typeof verifyEmail>>,
   TError = void | Problem,
@@ -749,6 +775,7 @@ export function useVerifyEmail<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** Verify the authenticated user's email through a temporary signed link and redirect to the SPA. */
 export function useVerifyEmail<
   TData = Awaited<ReturnType<typeof verifyEmail>>,
   TError = void | Problem,
@@ -762,7 +789,7 @@ export function useVerifyEmail<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
+/** Verify the authenticated user's email through a temporary signed link and redirect to the SPA. */
 export function useVerifyEmail<
   TData = Awaited<ReturnType<typeof verifyEmail>>,
   TError = void | Problem,
@@ -819,29 +846,10 @@ export const forgotPassword = async (
   forgotPasswordRequest: ForgotPasswordRequest,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<forgotPasswordResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
   return apiFetch<forgotPasswordResponse>(getForgotPasswordUrl(), {
     ...options,
     method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
     body: JSON.stringify(forgotPasswordRequest),
   });
 };
@@ -941,29 +949,10 @@ export const login = async (
   loginRequest: LoginRequest,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<loginResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
   return apiFetch<loginResponse>(getLoginUrl(), {
     ...options,
     method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
     body: JSON.stringify(loginRequest),
   });
 };
@@ -1136,29 +1125,10 @@ export const register = async (
   registerRequest: RegisterRequest,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<registerResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
   return apiFetch<registerResponse>(getRegisterUrl(), {
     ...options,
     method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
     body: JSON.stringify(registerRequest),
   });
 };
@@ -1206,6 +1176,7 @@ export type RegisterMutationBody = RegisterRequest;
 export type RegisterMutationError = Problem | ValidationProblem;
 export type RegisterMutationVariables = { data: RegisterRequest };
 
+/** Register a new user. Controlled by the registration feature flag. */
 export const useRegister = <TError = Problem | ValidationProblem, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
@@ -1253,29 +1224,10 @@ export const resetPassword = async (
   resetPasswordRequest: ResetPasswordRequest,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<resetPasswordResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
   return apiFetch<resetPasswordResponse>(getResetPasswordUrl(), {
     ...options,
     method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
     body: JSON.stringify(resetPasswordRequest),
   });
 };
@@ -1378,29 +1330,10 @@ export const completeTwoFactorChallenge = async (
   twoFactorChallengeRequest: TwoFactorChallengeRequest,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<completeTwoFactorChallengeResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
   return apiFetch<completeTwoFactorChallengeResponse>(getCompleteTwoFactorChallengeUrl(), {
     ...options,
     method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
     body: JSON.stringify(twoFactorChallengeRequest),
   });
 };
@@ -1517,29 +1450,10 @@ export const deleteCurrentUser = async (
   deleteCurrentUserRequest: DeleteCurrentUserRequest,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<deleteCurrentUserResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
   return apiFetch<deleteCurrentUserResponse>(getDeleteCurrentUserUrl(), {
     ...options,
     method: "DELETE",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
     body: JSON.stringify(deleteCurrentUserRequest),
   });
 };
@@ -1589,6 +1503,7 @@ export type DeleteCurrentUserMutationBody = DeleteCurrentUserRequest;
 export type DeleteCurrentUserMutationError = Problem | DeleteCurrentUser409 | ValidationProblem;
 export type DeleteCurrentUserMutationVariables = { data: DeleteCurrentUserRequest };
 
+/** Permanently delete the authenticated User and resources owned only by that identity. */
 export const useDeleteCurrentUser = <
   TError = Problem | DeleteCurrentUser409 | ValidationProblem,
   TContext = unknown,
@@ -1646,29 +1561,10 @@ export const confirmPassword = async (
   confirmPasswordRequest: ConfirmPasswordRequest,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<confirmPasswordResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
   return apiFetch<confirmPasswordResponse>(getConfirmPasswordUrl(), {
     ...options,
     method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
     body: JSON.stringify(confirmPasswordRequest),
   });
 };
@@ -1858,7 +1754,6 @@ export function useGetPasswordConfirmationStatus<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetPasswordConfirmationStatus<
   TData = Awaited<ReturnType<typeof getPasswordConfirmationStatus>>,
   TError = Problem,
@@ -1920,29 +1815,10 @@ export const confirmTwoFactor = async (
   confirmTwoFactorRequest: ConfirmTwoFactorRequest,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<confirmTwoFactorResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
   return apiFetch<confirmTwoFactorResponse>(getConfirmTwoFactorUrl(), {
     ...options,
     method: "POST",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
     body: JSON.stringify(confirmTwoFactorRequest),
   });
 };
@@ -2049,29 +1925,10 @@ export const updatePassword = async (
   updatePasswordRequest: UpdatePasswordRequest,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<updatePasswordResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
   return apiFetch<updatePasswordResponse>(getUpdatePasswordUrl(), {
     ...options,
     method: "PUT",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
     body: JSON.stringify(updatePasswordRequest),
   });
 };
@@ -2171,29 +2028,10 @@ export const updateProfile = async (
   updateProfileRequest: UpdateProfileRequest,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<updateProfileResponse> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit["headers"]>,
-  ): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
   return apiFetch<updateProfileResponse>(getUpdateProfileUrl(), {
     ...options,
     method: "PUT",
-    headers: { "Content-Type": "application/json", ...getHeaders(options?.headers) },
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
     body: JSON.stringify(updateProfileRequest),
   });
 };
@@ -2556,7 +2394,6 @@ export function useGetTwoFactorQrCode<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetTwoFactorQrCode<
   TData = Awaited<ReturnType<typeof getTwoFactorQrCode>>,
   TError = Problem | StatusMessage,
@@ -2690,7 +2527,6 @@ export function useGetRecoveryCodes<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetRecoveryCodes<
   TData = Awaited<ReturnType<typeof getRecoveryCodes>>,
   TError = Problem | StatusMessage,
@@ -2943,7 +2779,6 @@ export function useGetTwoFactorSecretKey<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
 export function useGetTwoFactorSecretKey<
   TData = Awaited<ReturnType<typeof getTwoFactorSecretKey>>,
   TError = Problem | StatusMessage,
@@ -3026,6 +2861,7 @@ export const getGetMeQueryOptions = <
 export type GetMeQueryResult = NonNullable<Awaited<ReturnType<typeof getMe>>>;
 export type GetMeQueryError = Problem;
 
+/** Current authenticated identity with roles, permissions and verification state. */
 export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = Problem>(
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>> &
@@ -3041,6 +2877,7 @@ export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = Pro
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** Current authenticated identity with roles, permissions and verification state. */
 export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = Problem>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>> &
@@ -3056,6 +2893,7 @@ export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = Pro
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** Current authenticated identity with roles, permissions and verification state. */
 export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = Problem>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>>;
@@ -3063,7 +2901,7 @@ export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = Pro
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
+/** Current authenticated identity with roles, permissions and verification state. */
 export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = Problem>(
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>>;
@@ -3134,6 +2972,7 @@ export const getGetCsrfCookieQueryOptions = <
 export type GetCsrfCookieQueryResult = NonNullable<Awaited<ReturnType<typeof getCsrfCookie>>>;
 export type GetCsrfCookieQueryError = unknown;
 
+/** Issue the CSRF cookie required before state-changing requests. */
 export function useGetCsrfCookie<
   TData = Awaited<ReturnType<typeof getCsrfCookie>>,
   TError = unknown,
@@ -3152,6 +2991,7 @@ export function useGetCsrfCookie<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** Issue the CSRF cookie required before state-changing requests. */
 export function useGetCsrfCookie<
   TData = Awaited<ReturnType<typeof getCsrfCookie>>,
   TError = unknown,
@@ -3170,6 +3010,7 @@ export function useGetCsrfCookie<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/** Issue the CSRF cookie required before state-changing requests. */
 export function useGetCsrfCookie<
   TData = Awaited<ReturnType<typeof getCsrfCookie>>,
   TError = unknown,
@@ -3180,7 +3021,7 @@ export function useGetCsrfCookie<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
+/** Issue the CSRF cookie required before state-changing requests. */
 export function useGetCsrfCookie<
   TData = Awaited<ReturnType<typeof getCsrfCookie>>,
   TError = unknown,

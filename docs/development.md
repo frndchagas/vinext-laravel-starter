@@ -40,13 +40,13 @@ Realtime messages start in `contracts/realtime/asyncapi.yaml`. The official pars
 
 GitHub Actions always runs the fast verification, dependency and secret checks on pull requests. Changed paths select the integration and expensive smoke jobs. Pushes to `main`, nightly schedules and manual pre-release runs execute the complete suite:
 
-- verification on PHP 8.5 with frozen installs, workflow and shell lint, dependency audit, contracts and the standard gate;
+- verification on PHP 8.5 with frozen installs, workflow and shell lint, contracts and the standard gate;
 - integration tests on PHP 8.3 and 8.5 against PostgreSQL and Redis;
 - serial Chromium E2E for auth, mail, Account settings, User administration and private channels;
 - a fresh source snapshot with isolated ports, migrations, contracts, build and proxy smoke tests;
 - the flattened consumer Template installed through the real Laravel Installer, followed by its consumer and production gates;
 - production image builds followed by migrations, readiness, canonical-host checks, a Chromium session over standalone Node/Caddy/Reverb and a PostgreSQL restore round-trip;
-- Trivy scans fixable high and critical vulnerabilities in the application, proxy, Redis and PostgreSQL runtime images when Docker inputs change and on every complete run;
+- Trivy scans fixable high and critical OS vulnerabilities in the application, proxy, Redis and PostgreSQL runtime images (plus PostgreSQL's bundled `gosu` binary) when Docker inputs change and on every complete run, while application library advisories stay in `dependency-audit.yml`;
 - Gitleaks, dependency review and OpenAPI breaking-change detection;
 - GitHub CodeQL default setup outside the repository workflow.
 
@@ -62,6 +62,8 @@ The root overrides pin `@modelcontextprotocol/sdk` to 1.32.1 for [GHSA-6qxp-vccf
 
 `bun run audit` checks that the lockfile is deduplicated, runs the native Bun audit without an ignore list and then `composer audit --locked`. High and critical findings block; low and moderate findings are listed without failing. Unknown audit formats fail closed.
 
+In GitHub Actions, `.github/workflows/dependency-audit.yml` runs `bun run audit` daily and on dependency-file pushes to `main`, opening or updating a single `Dependency audit` issue and closing it once the audit passes. Keeping advisories out of `ci.yml` prevents newly disclosed upstream advisories from blocking unrelated pull requests.
+
 The local `braces@3.0.3` patch and its expiring audit exception were removed on 29 October 2026. GitHub withdrew [GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm) on 23 October 2026, and `bun audit` no longer reports it. Applications generated before this change keep a mitigation that expires at 2026-11-05 00:00 UTC; remove it the same way before that date.
 
 Dependabot checks Bun, Composer, GitHub Actions and every Dockerfile or Compose manifest each week. Major updates remain manual. Minor updates to PHP, Go, Composer, Bun and Caddy also require a coordinated change; other Docker minor and patch updates must pass the production gate.
@@ -70,7 +72,7 @@ Dependabot checks Bun, Composer, GitHub Actions and every Dockerfile or Compose 
 
 The web app uses shadcn/ui components with Base UI primitives and Tailwind CSS through PostCSS. Do not mix primitive systems in one interaction surface.
 
-Vinext 1.3.0 and `@vitejs/plugin-rsc` 0.5.38 are pinned together. The plugin binds encrypted Server Action captures to their action ID; Vinext requires plugin 0.5.37 or newer. Keep the pair coordinated even when the application has no Server Actions. See the [upstream security advisory](https://github.com/cloudflare/vinext/security/advisories/GHSA-8969-277p-8rrm).
+Vinext 1.4.7 and `@vitejs/plugin-rsc` 0.5.39 are pinned together. The plugin binds encrypted Server Action captures to their action ID; Vinext requires plugin 0.5.37 or newer. Keep the pair coordinated even when the application has no Server Actions. See the [upstream security advisory](https://github.com/cloudflare/vinext/security/advisories/GHSA-8969-277p-8rrm).
 
 The experimental React Compiler runs through Oxc. Bun installs dependencies and runs workspace scripts; the Vite production build runs on Node 24 locally and in the web image builder. Every Vinext update must pass `vinext check`, production build and E2E.
 

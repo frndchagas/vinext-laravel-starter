@@ -75,7 +75,7 @@ test("rejects invalid credentials with a stable field error", async ({ page }) =
   await page.getByLabel("Password").fill("definitely-wrong");
   await page.getByRole("button", { name: "Sign in" }).click();
 
-  await expect(page.getByRole("alert")).toContainText(/credentials/i);
+  await expect(page.locator("form").getByRole("alert")).toContainText(/credentials/i);
   await expect(page).toHaveURL(/\/login$/);
 });
 
@@ -242,7 +242,7 @@ test("permanently delete the current account", async ({ page }) => {
   await page.getByLabel("Email").fill(uniqueEmail);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("alert")).toContainText(/credentials/i);
+  await expect(page.locator("form").getByRole("alert")).toContainText(/credentials/i);
 });
 
 test("manage users through the permission-gated administration surface on mobile", async ({
