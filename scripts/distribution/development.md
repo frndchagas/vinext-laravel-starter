@@ -39,7 +39,7 @@ Realtime messages start in `contracts/realtime/asyncapi.yaml`. The official pars
 
 ## Included CI
 
-The included GitHub Actions workflow installs locked Bun and Composer dependencies, lints its workflow and shell scripts, validates contract drift, audits dependencies and runs `bun run check`. Dependabot covers Bun, Composer, GitHub Actions and Docker inputs.
+The included GitHub Actions CI workflow installs locked Bun and Composer dependencies, lints its workflows and shell scripts, validates contract drift and runs `bun run check`. Dependency audits run separately in `.github/workflows/dependency-audit.yml` so new upstream advisories open or update an issue instead of blocking unrelated pull requests. Dependabot covers Bun, Composer, GitHub Actions and Docker inputs.
 
 E2E, production topology, image scanning, CodeQL and OpenAPI compatibility checks remain available building blocks, but this snapshot does not claim that its consumer CI runs them. Add the gates that match the product risk and branch protection policy. Tests must not call a real external provider.
 
@@ -51,7 +51,7 @@ The root overrides pin `@modelcontextprotocol/sdk` to 1.32.1 for [GHSA-6qxp-vccf
 
 ### Dependency audit
 
-`bun run audit` checks that the lockfile is deduplicated, runs the native Bun audit without an ignore list and then `composer audit --locked`. High and critical findings block; low and moderate findings are listed without failing. Unknown audit formats fail closed.
+`bun run audit` checks that the lockfile is deduplicated, runs the native Bun audit without an ignore list and then `composer audit --locked`. High and critical findings block; low and moderate findings are listed without failing. Unknown audit formats fail closed. `.github/workflows/dependency-audit.yml` runs this check daily and on dependency-file pushes to `main`, tracking findings in a single GitHub issue.
 
 ## Frontend baseline
 

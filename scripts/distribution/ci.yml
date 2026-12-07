@@ -44,7 +44,7 @@ jobs:
       - run: bun ci
       - run: composer install --no-interaction --prefer-dist
 
-      - name: Lint workflow
+      - name: Lint workflows
         run: >-
           docker run --rm
           --volume "$PWD:/repo"
@@ -52,6 +52,7 @@ jobs:
           rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
           -color
           .github/workflows/ci.yml
+          .github/workflows/dependency-audit.yml
 
       - name: Lint shell scripts
         run: shellcheck --severity=warning scripts/*.sh
@@ -60,5 +61,6 @@ jobs:
         run: cp .env.example .env && php artisan app:ensure-key
 
       - run: bun run contracts:check
-      - run: bun run audit
+      # Dependency advisories are tracked in dependency-audit.yml so upstream
+      # advisories become an issue instead of blocking unrelated pull requests.
       - run: bun run check
