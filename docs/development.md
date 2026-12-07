@@ -46,7 +46,7 @@ GitHub Actions always runs the fast verification, dependency and secret checks o
 - a fresh source snapshot with isolated ports, migrations, contracts, build and proxy smoke tests;
 - the flattened consumer Template installed through the real Laravel Installer, followed by its consumer and production gates;
 - production image builds followed by migrations, readiness, canonical-host checks, a Chromium session over standalone Node/Caddy/Reverb and a PostgreSQL restore round-trip;
-- Trivy scans fixable high and critical vulnerabilities in the application, proxy, Redis and PostgreSQL runtime images when Docker inputs change and on every complete run;
+- Trivy scans fixable high and critical OS vulnerabilities in the application, proxy, Redis and PostgreSQL runtime images (plus PostgreSQL's bundled `gosu` binary) when Docker inputs change and on every complete run, while application library advisories stay in `dependency-audit.yml`;
 - Gitleaks, dependency review and OpenAPI breaking-change detection;
 - GitHub CodeQL default setup outside the repository workflow.
 

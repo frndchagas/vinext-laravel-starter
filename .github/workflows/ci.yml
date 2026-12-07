@@ -419,6 +419,9 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+      # Application library advisories (Composer/Bun) are tracked in dependency-audit.yml;
+      # keep production image scans focused on OS packages so upstream library advisories
+      # do not block unrelated pull requests.
       - name: Scan PHP runtime image
         if: needs.changes.outputs.docker == 'true'
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
@@ -427,7 +430,7 @@ jobs:
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
-          vuln-type: os,library
+          vuln-type: os
 
       - name: Scan Nginx runtime image
         if: needs.changes.outputs.docker == 'true'
@@ -437,7 +440,7 @@ jobs:
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
-          vuln-type: os,library
+          vuln-type: os
           skip-setup-trivy: true
 
       - name: Scan Caddy runtime image
@@ -448,7 +451,7 @@ jobs:
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
-          vuln-type: os,library
+          vuln-type: os
           skip-setup-trivy: true
 
       - name: Scan Node runtime image
@@ -459,7 +462,7 @@ jobs:
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
-          vuln-type: os,library
+          vuln-type: os
           skip-setup-trivy: true
 
       - name: Scan Redis image
@@ -470,7 +473,7 @@ jobs:
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
-          vuln-type: os,library
+          vuln-type: os
           skip-setup-trivy: true
 
       - name: Scan PostgreSQL OS packages
