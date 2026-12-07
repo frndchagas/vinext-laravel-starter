@@ -5,7 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import { HttpResponse, http } from "msw";
-import type { RequestHandlerOptions } from "msw";
+import type { HttpResponseResolver, PathParams, RequestHandlerOptions } from "msw";
 
 import {
   getForgotPasswordResponseMock,
@@ -25,12 +25,23 @@ import type {
   AdminUser,
   AdminUserPage,
   AuthCapabilities,
+  ConfirmPasswordRequest,
+  ConfirmTwoFactorRequest,
+  DeleteCurrentUserRequest,
+  ForgotPasswordRequest,
   GetTwoFactorSecretKey200,
+  LoginRequest,
   LoginResult,
   Me,
   PasswordConfirmationStatus,
+  RegisterRequest,
+  ResetPasswordRequest,
   StatusMessage,
+  TwoFactorChallengeRequest,
   TwoFactorQrCode,
+  UpdateAdminUserRoleRequest,
+  UpdatePasswordRequest,
+  UpdateProfileRequest,
 } from "./models";
 
 export {
@@ -50,14 +61,12 @@ export {
 export const getListAdminUsersMockHandler = (
   overrideResponse?:
     | AdminUserPage
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) => Promise<AdminUserPage> | AdminUserPage),
+    | ((info: Parameters<HttpResponseResolver>[0]) => Promise<AdminUserPage> | AdminUserPage),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
     "*/api/v1/admin/users",
-    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+    async (info: Parameters<HttpResponseResolver>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
           ? typeof overrideResponse === "function"
@@ -74,12 +83,16 @@ export const getListAdminUsersMockHandler = (
 export const getUpdateAdminUserRoleMockHandler = (
   overrideResponse?:
     | AdminUser
-    | ((info: Parameters<Parameters<typeof http.patch>[1]>[0]) => Promise<AdminUser> | AdminUser),
+    | ((
+        info: Parameters<HttpResponseResolver<{ id: string }, UpdateAdminUserRoleRequest>>[0],
+      ) => Promise<AdminUser> | AdminUser),
   options?: RequestHandlerOptions,
 ) => {
-  return http.patch(
+  return http.patch<{ id: string }, UpdateAdminUserRoleRequest>(
     "*/api/v1/admin/users/:id/role",
-    async (info: Parameters<Parameters<typeof http.patch>[1]>[0]) => {
+    async (
+      info: Parameters<HttpResponseResolver<{ id: string }, UpdateAdminUserRoleRequest>>[0],
+    ) => {
       return HttpResponse.json(
         overrideResponse !== undefined
           ? typeof overrideResponse === "function"
@@ -96,14 +109,12 @@ export const getUpdateAdminUserRoleMockHandler = (
 export const getGetAuthCapabilitiesMockHandler = (
   overrideResponse?:
     | AuthCapabilities
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) => Promise<AuthCapabilities> | AuthCapabilities),
+    | ((info: Parameters<HttpResponseResolver>[0]) => Promise<AuthCapabilities> | AuthCapabilities),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
     "*/api/v1/auth/capabilities",
-    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+    async (info: Parameters<HttpResponseResolver>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
           ? typeof overrideResponse === "function"
@@ -118,13 +129,12 @@ export const getGetAuthCapabilitiesMockHandler = (
 };
 
 export const getResendEmailVerificationMockHandler = (
-  overrideResponse?:
-    void | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<void> | void),
+  overrideResponse?: void | ((info: Parameters<HttpResponseResolver>[0]) => Promise<void> | void),
   options?: RequestHandlerOptions,
 ) => {
   return http.post(
     "*/api/v1/auth/email/verification-notification",
-    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+    async (info: Parameters<HttpResponseResolver>[0]) => {
       if (typeof overrideResponse === "function") {
         await overrideResponse(info);
       }
@@ -137,12 +147,15 @@ export const getResendEmailVerificationMockHandler = (
 
 export const getVerifyEmailMockHandler = (
   overrideResponse?:
-    unknown | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<unknown> | unknown),
+    | unknown
+    | ((
+        info: Parameters<HttpResponseResolver<{ id: string; hash: string }>>[0],
+      ) => Promise<unknown> | unknown),
   options?: RequestHandlerOptions,
 ) => {
-  return http.get(
+  return http.get<{ id: string; hash: string }>(
     "*/api/v1/auth/email/verify/:id/:hash",
-    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+    async (info: Parameters<HttpResponseResolver<{ id: string; hash: string }>>[0]) => {
       if (typeof overrideResponse === "function") {
         await overrideResponse(info);
       }
@@ -157,13 +170,13 @@ export const getForgotPasswordMockHandler = (
   overrideResponse?:
     | StatusMessage
     | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
+        info: Parameters<HttpResponseResolver<PathParams, ForgotPasswordRequest>>[0],
       ) => Promise<StatusMessage> | StatusMessage),
   options?: RequestHandlerOptions,
 ) => {
-  return http.post(
+  return http.post<PathParams, ForgotPasswordRequest>(
     "*/api/v1/auth/forgot-password",
-    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+    async (info: Parameters<HttpResponseResolver<PathParams, ForgotPasswordRequest>>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
           ? typeof overrideResponse === "function"
@@ -181,13 +194,13 @@ export const getLoginMockHandler = (
   overrideResponse?:
     | LoginResult
     | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
+        info: Parameters<HttpResponseResolver<PathParams, LoginRequest>>[0],
       ) => Promise<LoginResult> | LoginResult),
   options?: RequestHandlerOptions,
 ) => {
-  return http.post(
+  return http.post<PathParams, LoginRequest>(
     "*/api/v1/auth/login",
-    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+    async (info: Parameters<HttpResponseResolver<PathParams, LoginRequest>>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
           ? typeof overrideResponse === "function"
@@ -202,13 +215,12 @@ export const getLoginMockHandler = (
 };
 
 export const getLogoutMockHandler = (
-  overrideResponse?:
-    void | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<void> | void),
+  overrideResponse?: void | ((info: Parameters<HttpResponseResolver>[0]) => Promise<void> | void),
   options?: RequestHandlerOptions,
 ) => {
   return http.post(
     "*/api/v1/auth/logout",
-    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+    async (info: Parameters<HttpResponseResolver>[0]) => {
       if (typeof overrideResponse === "function") {
         await overrideResponse(info);
       }
@@ -221,12 +233,15 @@ export const getLogoutMockHandler = (
 
 export const getRegisterMockHandler = (
   overrideResponse?:
-    void | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<void> | void),
+    | void
+    | ((
+        info: Parameters<HttpResponseResolver<PathParams, RegisterRequest>>[0],
+      ) => Promise<void> | void),
   options?: RequestHandlerOptions,
 ) => {
-  return http.post(
+  return http.post<PathParams, RegisterRequest>(
     "*/api/v1/auth/register",
-    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+    async (info: Parameters<HttpResponseResolver<PathParams, RegisterRequest>>[0]) => {
       if (typeof overrideResponse === "function") {
         await overrideResponse(info);
       }
@@ -241,13 +256,13 @@ export const getResetPasswordMockHandler = (
   overrideResponse?:
     | StatusMessage
     | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
+        info: Parameters<HttpResponseResolver<PathParams, ResetPasswordRequest>>[0],
       ) => Promise<StatusMessage> | StatusMessage),
   options?: RequestHandlerOptions,
 ) => {
-  return http.post(
+  return http.post<PathParams, ResetPasswordRequest>(
     "*/api/v1/auth/reset-password",
-    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+    async (info: Parameters<HttpResponseResolver<PathParams, ResetPasswordRequest>>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
           ? typeof overrideResponse === "function"
@@ -263,12 +278,15 @@ export const getResetPasswordMockHandler = (
 
 export const getCompleteTwoFactorChallengeMockHandler = (
   overrideResponse?:
-    void | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<void> | void),
+    | void
+    | ((
+        info: Parameters<HttpResponseResolver<PathParams, TwoFactorChallengeRequest>>[0],
+      ) => Promise<void> | void),
   options?: RequestHandlerOptions,
 ) => {
-  return http.post(
+  return http.post<PathParams, TwoFactorChallengeRequest>(
     "*/api/v1/auth/two-factor-challenge",
-    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+    async (info: Parameters<HttpResponseResolver<PathParams, TwoFactorChallengeRequest>>[0]) => {
       if (typeof overrideResponse === "function") {
         await overrideResponse(info);
       }
@@ -281,12 +299,15 @@ export const getCompleteTwoFactorChallengeMockHandler = (
 
 export const getDeleteCurrentUserMockHandler = (
   overrideResponse?:
-    void | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void),
+    | void
+    | ((
+        info: Parameters<HttpResponseResolver<PathParams, DeleteCurrentUserRequest>>[0],
+      ) => Promise<void> | void),
   options?: RequestHandlerOptions,
 ) => {
-  return http.delete(
+  return http.delete<PathParams, DeleteCurrentUserRequest>(
     "*/api/v1/auth/user",
-    async (info: Parameters<Parameters<typeof http.delete>[1]>[0]) => {
+    async (info: Parameters<HttpResponseResolver<PathParams, DeleteCurrentUserRequest>>[0]) => {
       if (typeof overrideResponse === "function") {
         await overrideResponse(info);
       }
@@ -299,12 +320,15 @@ export const getDeleteCurrentUserMockHandler = (
 
 export const getConfirmPasswordMockHandler = (
   overrideResponse?:
-    void | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<void> | void),
+    | void
+    | ((
+        info: Parameters<HttpResponseResolver<PathParams, ConfirmPasswordRequest>>[0],
+      ) => Promise<void> | void),
   options?: RequestHandlerOptions,
 ) => {
-  return http.post(
+  return http.post<PathParams, ConfirmPasswordRequest>(
     "*/api/v1/auth/user/confirm-password",
-    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+    async (info: Parameters<HttpResponseResolver<PathParams, ConfirmPasswordRequest>>[0]) => {
       if (typeof overrideResponse === "function") {
         await overrideResponse(info);
       }
@@ -319,13 +343,13 @@ export const getGetPasswordConfirmationStatusMockHandler = (
   overrideResponse?:
     | PasswordConfirmationStatus
     | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
+        info: Parameters<HttpResponseResolver>[0],
       ) => Promise<PasswordConfirmationStatus> | PasswordConfirmationStatus),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
     "*/api/v1/auth/user/confirmed-password-status",
-    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+    async (info: Parameters<HttpResponseResolver>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
           ? typeof overrideResponse === "function"
@@ -341,12 +365,15 @@ export const getGetPasswordConfirmationStatusMockHandler = (
 
 export const getConfirmTwoFactorMockHandler = (
   overrideResponse?:
-    void | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<void> | void),
+    | void
+    | ((
+        info: Parameters<HttpResponseResolver<PathParams, ConfirmTwoFactorRequest>>[0],
+      ) => Promise<void> | void),
   options?: RequestHandlerOptions,
 ) => {
-  return http.post(
+  return http.post<PathParams, ConfirmTwoFactorRequest>(
     "*/api/v1/auth/user/confirmed-two-factor-authentication",
-    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+    async (info: Parameters<HttpResponseResolver<PathParams, ConfirmTwoFactorRequest>>[0]) => {
       if (typeof overrideResponse === "function") {
         await overrideResponse(info);
       }
@@ -359,12 +386,15 @@ export const getConfirmTwoFactorMockHandler = (
 
 export const getUpdatePasswordMockHandler = (
   overrideResponse?:
-    void | ((info: Parameters<Parameters<typeof http.put>[1]>[0]) => Promise<void> | void),
+    | void
+    | ((
+        info: Parameters<HttpResponseResolver<PathParams, UpdatePasswordRequest>>[0],
+      ) => Promise<void> | void),
   options?: RequestHandlerOptions,
 ) => {
-  return http.put(
+  return http.put<PathParams, UpdatePasswordRequest>(
     "*/api/v1/auth/user/password",
-    async (info: Parameters<Parameters<typeof http.put>[1]>[0]) => {
+    async (info: Parameters<HttpResponseResolver<PathParams, UpdatePasswordRequest>>[0]) => {
       if (typeof overrideResponse === "function") {
         await overrideResponse(info);
       }
@@ -377,12 +407,15 @@ export const getUpdatePasswordMockHandler = (
 
 export const getUpdateProfileMockHandler = (
   overrideResponse?:
-    void | ((info: Parameters<Parameters<typeof http.put>[1]>[0]) => Promise<void> | void),
+    | void
+    | ((
+        info: Parameters<HttpResponseResolver<PathParams, UpdateProfileRequest>>[0],
+      ) => Promise<void> | void),
   options?: RequestHandlerOptions,
 ) => {
-  return http.put(
+  return http.put<PathParams, UpdateProfileRequest>(
     "*/api/v1/auth/user/profile-information",
-    async (info: Parameters<Parameters<typeof http.put>[1]>[0]) => {
+    async (info: Parameters<HttpResponseResolver<PathParams, UpdateProfileRequest>>[0]) => {
       if (typeof overrideResponse === "function") {
         await overrideResponse(info);
       }
@@ -394,13 +427,12 @@ export const getUpdateProfileMockHandler = (
 };
 
 export const getEnableTwoFactorMockHandler = (
-  overrideResponse?:
-    void | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<void> | void),
+  overrideResponse?: void | ((info: Parameters<HttpResponseResolver>[0]) => Promise<void> | void),
   options?: RequestHandlerOptions,
 ) => {
   return http.post(
     "*/api/v1/auth/user/two-factor-authentication",
-    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+    async (info: Parameters<HttpResponseResolver>[0]) => {
       if (typeof overrideResponse === "function") {
         await overrideResponse(info);
       }
@@ -412,13 +444,12 @@ export const getEnableTwoFactorMockHandler = (
 };
 
 export const getDisableTwoFactorMockHandler = (
-  overrideResponse?:
-    void | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<void> | void),
+  overrideResponse?: void | ((info: Parameters<HttpResponseResolver>[0]) => Promise<void> | void),
   options?: RequestHandlerOptions,
 ) => {
   return http.delete(
     "*/api/v1/auth/user/two-factor-authentication",
-    async (info: Parameters<Parameters<typeof http.delete>[1]>[0]) => {
+    async (info: Parameters<HttpResponseResolver>[0]) => {
       if (typeof overrideResponse === "function") {
         await overrideResponse(info);
       }
@@ -432,14 +463,12 @@ export const getDisableTwoFactorMockHandler = (
 export const getGetTwoFactorQrCodeMockHandler = (
   overrideResponse?:
     | TwoFactorQrCode
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) => Promise<TwoFactorQrCode> | TwoFactorQrCode),
+    | ((info: Parameters<HttpResponseResolver>[0]) => Promise<TwoFactorQrCode> | TwoFactorQrCode),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
     "*/api/v1/auth/user/two-factor-qr-code",
-    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+    async (info: Parameters<HttpResponseResolver>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
           ? typeof overrideResponse === "function"
@@ -455,13 +484,12 @@ export const getGetTwoFactorQrCodeMockHandler = (
 
 export const getGetRecoveryCodesMockHandler = (
   overrideResponse?:
-    | string[]
-    | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<string[]> | string[]),
+    string[] | ((info: Parameters<HttpResponseResolver>[0]) => Promise<string[]> | string[]),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
     "*/api/v1/auth/user/two-factor-recovery-codes",
-    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+    async (info: Parameters<HttpResponseResolver>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
           ? typeof overrideResponse === "function"
@@ -476,13 +504,12 @@ export const getGetRecoveryCodesMockHandler = (
 };
 
 export const getRegenerateRecoveryCodesMockHandler = (
-  overrideResponse?:
-    void | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<void> | void),
+  overrideResponse?: void | ((info: Parameters<HttpResponseResolver>[0]) => Promise<void> | void),
   options?: RequestHandlerOptions,
 ) => {
   return http.post(
     "*/api/v1/auth/user/two-factor-recovery-codes",
-    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+    async (info: Parameters<HttpResponseResolver>[0]) => {
       if (typeof overrideResponse === "function") {
         await overrideResponse(info);
       }
@@ -497,13 +524,13 @@ export const getGetTwoFactorSecretKeyMockHandler = (
   overrideResponse?:
     | GetTwoFactorSecretKey200
     | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
+        info: Parameters<HttpResponseResolver>[0],
       ) => Promise<GetTwoFactorSecretKey200> | GetTwoFactorSecretKey200),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
     "*/api/v1/auth/user/two-factor-secret-key",
-    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+    async (info: Parameters<HttpResponseResolver>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
           ? typeof overrideResponse === "function"
@@ -518,13 +545,12 @@ export const getGetTwoFactorSecretKeyMockHandler = (
 };
 
 export const getGetMeMockHandler = (
-  overrideResponse?:
-    Me | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<Me> | Me),
+  overrideResponse?: Me | ((info: Parameters<HttpResponseResolver>[0]) => Promise<Me> | Me),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
     "*/api/v1/me",
-    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+    async (info: Parameters<HttpResponseResolver>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
           ? typeof overrideResponse === "function"
@@ -539,13 +565,12 @@ export const getGetMeMockHandler = (
 };
 
 export const getGetCsrfCookieMockHandler = (
-  overrideResponse?:
-    void | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<void> | void),
+  overrideResponse?: void | ((info: Parameters<HttpResponseResolver>[0]) => Promise<void> | void),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
     "*/sanctum/csrf-cookie",
-    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+    async (info: Parameters<HttpResponseResolver>[0]) => {
       if (typeof overrideResponse === "function") {
         await overrideResponse(info);
       }
