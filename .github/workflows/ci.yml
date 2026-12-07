@@ -49,6 +49,7 @@ jobs:
           scripts/verify-main-ci.test.mjs
           scripts/verify-release-credentials.test.mjs
           scripts/audit-dependencies.test.mjs
+          scripts/ci-install-playwright.test.mjs
 
       - name: Select affected gates
         id: classify
@@ -239,14 +240,7 @@ jobs:
       - run: bun ci
       - run: composer install --working-dir apps/api --no-interaction --prefer-dist
       - name: Install the Playwright browser
-        run: |
-          for attempt in 1 2; do
-            if timeout --kill-after=15s 300s bun run --filter web test:e2e:install; then
-              exit 0
-            fi
-            echo "::warning::Playwright install attempt $attempt failed or exceeded 300 seconds."
-          done
-          exit 1
+        run: bash scripts/ci-install-playwright.sh
 
       - name: Prepare application key
         working-directory: apps/api
@@ -392,14 +386,7 @@ jobs:
 
       - run: bun ci
       - name: Install the Playwright browser
-        run: |
-          for attempt in 1 2; do
-            if timeout --kill-after=15s 300s bun run --filter web test:e2e:install; then
-              exit 0
-            fi
-            echo "::warning::Playwright install attempt $attempt failed or exceeded 300 seconds."
-          done
-          exit 1
+        run: bash scripts/ci-install-playwright.sh
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 

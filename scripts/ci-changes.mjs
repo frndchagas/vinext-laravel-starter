@@ -77,6 +77,7 @@ const globalPaths = [/^bun\.lock$/, /^package\.json$/];
 const controlPlanePaths = [
   /^\.github\/workflows\/ci\.yml$/,
   /^scripts\/ci-changes(?:\.test)?\.mjs$/,
+  /^scripts\/ci-install-playwright\.(?:sh|test\.mjs)$/,
   /^scripts\/ci-policy(?:\.test)?\.mjs$/,
   /^scripts\/packagist-sync(?:\.test)?\.mjs$/,
   /^scripts\/trivy-ignore\.test\.mjs$/,
