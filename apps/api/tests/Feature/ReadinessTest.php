@@ -43,7 +43,10 @@ class ReadinessTest extends TestCase
 
     public function test_readiness_returns_service_unavailable_when_the_database_fails(): void
     {
-        DB::shouldReceive('selectOne')->once()->andThrow(new RuntimeException('database unavailable'));
+        DB::partialMock()
+            ->shouldReceive('selectOne')
+            ->once()
+            ->andThrow(new RuntimeException('database unavailable'));
 
         $this->getJson('/ready')
             ->assertServiceUnavailable()
