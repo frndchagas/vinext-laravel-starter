@@ -57,7 +57,7 @@ The root overrides pin `@modelcontextprotocol/sdk` to 1.32.1 for [GHSA-6qxp-vccf
 
 The web app uses shadcn/ui components with Base UI primitives and Tailwind CSS through PostCSS. Do not mix primitive systems in one interaction surface.
 
-Vinext 1.3.0 and `@vitejs/plugin-rsc` 0.5.38 are pinned together. The plugin binds encrypted Server Action captures to their action ID; Vinext requires plugin 0.5.37 or newer. Keep the pair coordinated even when the application has no Server Actions. See the [upstream security advisory](https://github.com/cloudflare/vinext/security/advisories/GHSA-8969-277p-8rrm).
+Vinext 1.4.7 and `@vitejs/plugin-rsc` 0.5.39 are pinned together. The plugin binds encrypted Server Action captures to their action ID; Vinext requires plugin 0.5.37 or newer. Keep the pair coordinated even when the application has no Server Actions. See the [upstream security advisory](https://github.com/cloudflare/vinext/security/advisories/GHSA-8969-277p-8rrm).
 
 The experimental React Compiler runs through Oxc. Bun installs dependencies and runs workspace scripts; the Vite production build runs on Node 24 locally and in the web image builder. Every Vinext update must pass `vinext check`, production build and E2E.
 
