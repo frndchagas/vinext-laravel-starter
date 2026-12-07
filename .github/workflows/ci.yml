@@ -97,15 +97,16 @@ jobs:
           rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
           -color
           .github/workflows/ci.yml
+          .github/workflows/dependency-audit.yml
           .github/workflows/publish-distribution.yml
           scripts/distribution/ci.yml
+          scripts/distribution/dependency-audit.yml
 
       - name: Lint shell scripts
         run: shellcheck --severity=warning scripts/*.sh
 
-      - name: Dependency audit
-        run: bun run audit
-
+      # Dependency advisories are tracked in dependency-audit.yml so upstream
+      # advisories become an issue instead of blocking unrelated pull requests.
       - name: Prepare application key
         working-directory: apps/api
         run: cp .env.example .env && php artisan key:generate

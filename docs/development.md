@@ -40,7 +40,7 @@ Realtime messages start in `contracts/realtime/asyncapi.yaml`. The official pars
 
 GitHub Actions always runs the fast verification, dependency and secret checks on pull requests. Changed paths select the integration and expensive smoke jobs. Pushes to `main`, nightly schedules and manual pre-release runs execute the complete suite:
 
-- verification on PHP 8.5 with frozen installs, workflow and shell lint, dependency audit, contracts and the standard gate;
+- verification on PHP 8.5 with frozen installs, workflow and shell lint, contracts and the standard gate;
 - integration tests on PHP 8.3 and 8.5 against PostgreSQL and Redis;
 - serial Chromium E2E for auth, mail, Account settings, User administration and private channels;
 - a fresh source snapshot with isolated ports, migrations, contracts, build and proxy smoke tests;
@@ -61,6 +61,8 @@ The root overrides pin `@modelcontextprotocol/sdk` to 1.32.1 for [GHSA-6qxp-vccf
 ### Dependency audit
 
 `bun run audit` checks that the lockfile is deduplicated, runs the native Bun audit without an ignore list and then `composer audit --locked`. High and critical findings block; low and moderate findings are listed without failing. Unknown audit formats fail closed.
+
+In GitHub Actions, `.github/workflows/dependency-audit.yml` runs `bun run audit` daily and on dependency-file pushes to `main`, opening or updating a single `Dependency audit` issue and closing it once the audit passes. Keeping advisories out of `ci.yml` prevents newly disclosed upstream advisories from blocking unrelated pull requests.
 
 The local `braces@3.0.3` patch and its expiring audit exception were removed on 29 October 2026. GitHub withdrew [GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm) on 23 October 2026, and `bun audit` no longer reports it. Applications generated before this change keep a mitigation that expires at 2026-11-05 00:00 UTC; remove it the same way before that date.
 

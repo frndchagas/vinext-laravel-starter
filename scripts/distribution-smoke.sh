@@ -64,6 +64,7 @@ archive_overrides=(
     'scripts/distribution/README.md|README.md'
     'scripts/distribution/SECURITY.md|SECURITY.md'
     'scripts/distribution/ci.yml|.github/workflows/ci.yml'
+    'scripts/distribution/dependency-audit.yml|.github/workflows/dependency-audit.yml'
     'scripts/distribution/development.md|docs/development.md'
     'scripts/distribution/docs-README.md|docs/README.md'
     'scripts/distribution/getting-started.md|docs/getting-started.md'
@@ -133,6 +134,7 @@ fi
         exit($valid ? 0 : 1);
     '
     test -f .github/workflows/ci.yml
+    test -f .github/workflows/dependency-audit.yml
     test -f .github/dependabot.yml
     test ! -e .github/workflows/publish-distribution.yml
     test ! -e scripts/build-distribution.mjs
@@ -224,7 +226,7 @@ fi
     bun ci
     bun run config:check
     bun run contracts:check
-    bun run audit
+    bun dedupe --check
 
     # Pint must prune the frontend before traversing mutable build output.
     mkdir -p apps/web/dist/server/_next
