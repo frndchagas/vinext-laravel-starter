@@ -23,7 +23,7 @@ bun run test:e2e         # auth, mail, queue, realtime or browser behavior
 bun run test:production  # containers, proxy, migrations or deployment behavior
 ```
 
-Lefthook runs a smaller local subset. Pre-commit checks formatting and uses Gitleaks when it is installed. Pre-push runs `bun run check`. The included CI runs contracts, audits and the standard gate; add E2E and production jobs when those guarantees are required for every change.
+Lefthook runs a smaller local subset. Pre-commit checks formatting and uses Gitleaks when it is installed. Pre-push runs `bun run check`. The included CI runs contracts and the standard gate, while `.github/workflows/dependency-audit.yml` tracks dependency advisories in an issue; add E2E and production jobs when those guarantees are required for every change.
 
 ## Public contracts
 
