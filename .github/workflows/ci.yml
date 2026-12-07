@@ -97,15 +97,16 @@ jobs:
           rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
           -color
           .github/workflows/ci.yml
+          .github/workflows/dependency-audit.yml
           .github/workflows/publish-distribution.yml
           scripts/distribution/ci.yml
+          scripts/distribution/dependency-audit.yml
 
       - name: Lint shell scripts
         run: shellcheck --severity=warning scripts/*.sh
 
-      - name: Dependency audit
-        run: bun run audit
-
+      # Dependency advisories are tracked in dependency-audit.yml so upstream
+      # advisories become an issue instead of blocking unrelated pull requests.
       - name: Prepare application key
         working-directory: apps/api
         run: cp .env.example .env && php artisan key:generate
@@ -418,6 +419,9 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+      # Application library advisories (Composer/Bun) are tracked in dependency-audit.yml;
+      # keep production image scans focused on OS packages so upstream library advisories
+      # do not block unrelated pull requests.
       - name: Scan PHP runtime image
         if: needs.changes.outputs.docker == 'true'
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
@@ -426,7 +430,7 @@ jobs:
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
-          vuln-type: os,library
+          vuln-type: os
 
       - name: Scan Nginx runtime image
         if: needs.changes.outputs.docker == 'true'
@@ -436,7 +440,7 @@ jobs:
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
-          vuln-type: os,library
+          vuln-type: os
           skip-setup-trivy: true
 
       - name: Scan Caddy runtime image
@@ -447,7 +451,7 @@ jobs:
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
-          vuln-type: os,library
+          vuln-type: os
           skip-setup-trivy: true
 
       - name: Scan Node runtime image
@@ -458,7 +462,7 @@ jobs:
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
-          vuln-type: os,library
+          vuln-type: os
           skip-setup-trivy: true
 
       - name: Scan Redis image
@@ -469,7 +473,7 @@ jobs:
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
-          vuln-type: os,library
+          vuln-type: os
           skip-setup-trivy: true
 
       - name: Scan PostgreSQL OS packages

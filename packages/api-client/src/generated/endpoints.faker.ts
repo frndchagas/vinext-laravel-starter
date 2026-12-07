@@ -89,7 +89,8 @@ export const getGetTwoFactorQrCodeResponseMock = (
   ...overrideResponse,
 });
 
-export const getGetRecoveryCodesResponseMock = (): string[] =>
+export const getGetRecoveryCodesResponseMock = (overrideResponse?: string[]): string[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, () => faker.word.sample());
 
 export const getGetTwoFactorSecretKeyResponseMock = (

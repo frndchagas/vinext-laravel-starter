@@ -21,6 +21,7 @@ test("distribution overrides come only from the archived commit", async () => {
     "README.md",
     "SECURITY.md",
     "ci.yml",
+    "dependency-audit.yml",
     "development.md",
     "docs-README.md",
     "getting-started.md",

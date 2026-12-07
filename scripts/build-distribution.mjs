@@ -316,6 +316,10 @@ try {
   rmSync(join(outputRoot, ".github"), { recursive: true, force: true });
   write(".github/dependabot.yml", dependabot);
   write(".github/workflows/ci.yml", read("scripts/distribution/ci.yml"));
+  write(
+    ".github/workflows/dependency-audit.yml",
+    read("scripts/distribution/dependency-audit.yml"),
+  );
   write("README.md", read("scripts/distribution/README.md"));
 
   const archivedDocs = new Map(
