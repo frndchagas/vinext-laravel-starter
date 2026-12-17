@@ -103,4 +103,4 @@ SMOKE_SOURCE_REF="$smoke_tree" bun run test:distribution
 
 The distribution builder rejects this override when release provenance variables are set. Local smoke output keeps its `development` provenance.
 
-Bun 1.4.3 is pinned in the workspace, CI and web image. Node types follow the production Node 24 runtime. The scoped Undici override keeps Scalar contract tooling on the patched 7.x release while jsdom uses 8.x. Recheck that override when upgrading Scalar.
+Bun 1.4.4 is pinned in the workspace, CI and web image. Node types follow the production Node 24 runtime. The scoped Undici override keeps Scalar contract tooling on the patched 7.x release while jsdom uses 8.x. Recheck that override when upgrading Scalar.
