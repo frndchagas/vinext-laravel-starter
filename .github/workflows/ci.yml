@@ -348,7 +348,7 @@ jobs:
       - run: composer install --working-dir apps/api --no-interaction --prefer-dist
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      - uses: crazy-max/ghaction-github-runtime@04d248b84655b509d8c44dc1d6f990c879747487 # v4.0.0
+      - uses: crazy-max/ghaction-github-runtime@878d8b7a6623bf7103d29f99dc61bf060c1253a5 # v4.1.0
 
       - name: Distribution topology
         env:
@@ -390,7 +390,7 @@ jobs:
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      - uses: crazy-max/ghaction-github-runtime@04d248b84655b509d8c44dc1d6f990c879747487 # v4.0.0
+      - uses: crazy-max/ghaction-github-runtime@878d8b7a6623bf7103d29f99dc61bf060c1253a5 # v4.1.0
 
       - name: Production topology
         env:
@@ -523,7 +523,7 @@ jobs:
             base/contracts/http/openapi/openapi.yaml contracts/http/openapi/openapi.yaml \
             .openapi-compat/base.json .openapi-compat/revision.json
       - name: Detect breaking API changes
-        uses: oasdiff/oasdiff-action/breaking@533dbf3adf9462a3f4fe58bd61231c977d837342 # v0.2.3
+        uses: oasdiff/oasdiff-action/breaking@4fc02a4f34e165ff69cb89d6f3e3794f6afeeb7a # v0.2.5
         with:
           base: .openapi-compat/base.json
           revision: .openapi-compat/revision.json
