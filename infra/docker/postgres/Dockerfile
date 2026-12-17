@@ -7,6 +7,10 @@ FROM postgres:17.12-alpine3.24
 
 COPY --from=gosu /out/gosu /usr/local/bin/gosu
 
+# The production smoke build passes a new value on every run, so this upgrade
+# never comes from the build cache. Builds without it behave as before.
+ARG APK_UPGRADE_CACHE_BUST
+
 # The official image trails the Alpine repository between rebuilds, so the
 # packages it ships carry fixes that are already published upstream.
 RUN apk upgrade --no-cache \
