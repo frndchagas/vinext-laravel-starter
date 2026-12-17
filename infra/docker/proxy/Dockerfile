@@ -18,6 +18,9 @@ FROM alpine:3.25.0
 
 COPY infra/docker/proxy/Caddyfile /etc/caddy/Caddyfile
 
+# The production smoke build passes a new value on every run, so this upgrade
+# never comes from the build cache. Builds without it behave as before.
+ARG APK_UPGRADE_CACHE_BUST
 RUN apk upgrade --no-cache \
     && apk add --no-cache ca-certificates \
     && addgroup --system --gid 1000 caddy \

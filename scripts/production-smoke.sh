@@ -66,13 +66,18 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 # Without SMOKE_BUILDX_CACHE this is a plain local build. In CI, "gha" reads and
-# writes the GitHub Actions layer cache, and "gha-refresh" only writes it, so the
-# scheduled image scan never inherits stale package upgrades from the cache.
+# writes the GitHub Actions layer cache, and "gha-refresh" only writes it. Every
+# build passes a new APK_UPGRADE_CACHE_BUST, so each image's `apk upgrade` step
+# always runs again and the image scan sees the Alpine fixes published since the
+# cached layer was built.
+apk_upgrade_cache_bust="$image_tag-$(date -u +%Y%m%dT%H%M%SZ)"
+
 build_image() {
     local image=$1
     shift
     local build_arguments=(
         "$@"
+        --build-arg "APK_UPGRADE_CACHE_BUST=$apk_upgrade_cache_bust"
         --file "infra/docker/$image/Dockerfile"
         --tag "vinext-laravel-starter-$image:$image_tag"
     )

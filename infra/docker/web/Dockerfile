@@ -22,6 +22,9 @@ RUN bun run --filter web build
 
 FROM node:24.24.0-alpine3.24 AS runtime
 
+# The production smoke build passes a new value on every run, so this upgrade
+# never comes from the build cache. Builds without it behave as before.
+ARG APK_UPGRADE_CACHE_BUST
 RUN apk upgrade --no-cache \
     && rm -r \
         /usr/local/lib/node_modules/corepack \

@@ -27,6 +27,9 @@ RUN composer dump-autoload \
 
 FROM php:8.3.37-fpm-alpine3.24 AS runtime
 
+# The production smoke build passes a new value on every run, so this upgrade
+# never comes from the build cache. Builds without it behave as before.
+ARG APK_UPGRADE_CACHE_BUST
 RUN apk upgrade --no-cache \
     && apk add --no-cache libpq \
     && apk add --no-cache --virtual .build-dependencies \

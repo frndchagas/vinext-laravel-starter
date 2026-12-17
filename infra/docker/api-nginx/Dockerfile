@@ -1,5 +1,8 @@
 FROM alpine:3.25.0
 
+# The production smoke build passes a new value on every run, so this upgrade
+# never comes from the build cache. Builds without it behave as before.
+ARG APK_UPGRADE_CACHE_BUST
 RUN apk upgrade --no-cache \
     && apk add --no-cache nginx \
     && mkdir -p /var/lib/nginx/logs \
