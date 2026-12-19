@@ -21,7 +21,7 @@ Laravel owns identity, authorization, persisted domain state, queues and broadca
 | `bun run test:production`         | Build and exercise the production containers                                        |
 | `bun run test:production:browser` | Exercise the standalone containers in Chromium                                      |
 
-Bun 1.4 runs independent workspace scripts in parallel. Contract generation stays sequential because TypeSpec writes the OpenAPI input consumed by Orval.
+Bun 1.5 runs independent workspace scripts in parallel. Contract generation stays sequential because TypeSpec writes the OpenAPI input consumed by Orval.
 
 ## Contract workflow
 
