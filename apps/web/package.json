@@ -7,9 +7,9 @@
     "dev": "vite dev --host ${WEB_HOST:-127.0.0.1} --port ${WEB_PORT:-13000}",
     "build": "vinext check && node node_modules/vite/bin/vite.js build",
     "start": "vinext start --port ${WEB_PORT:-13000}",
-    "format": "bun fmt .",
-    "format:check": "bun fmt --check .",
-    "lint": "oxlint --type-aware --deny-warnings .",
+    "format": "bun fmt --no-script .",
+    "format:check": "bun fmt --no-script --check .",
+    "lint": "bun lint --no-script --type-aware --max-warnings=0 .",
     "typecheck": "bun check --no-script",
     "test": "vitest run",
     "test:e2e": "playwright test",
@@ -49,8 +49,6 @@
     "@vitejs/plugin-rsc": "0.5.41",
     "jsdom": "30.1.3",
     "oxc-transform-react": "0.158.0",
-    "oxlint": "1.97.0",
-    "oxlint-tsgolint": "7.0.2009",
     "shadcn": "4.24.1",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
@@ -58,5 +56,5 @@
     "vite-tsconfig-paths": "6.1.1",
     "vitest": "5.1.2"
   },
-  "packageManager": "bun@1.4.4"
+  "packageManager": "bun@1.5.0"
 }

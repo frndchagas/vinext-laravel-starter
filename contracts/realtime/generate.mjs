@@ -350,7 +350,7 @@ if (import.meta.main) {
     writeFileSync(new URL(`./generated/${path}`, import.meta.url), contents);
   }
 
-  const formatter = Bun.spawnSync(["bun", "fmt", "--print-width", "100", "generated"], {
+  const formatter = Bun.spawnSync(["bun", "fmt", "--no-script", "--print-width", "100", "generated"], {
     cwd: workspace,
     stdout: "inherit",
     stderr: "inherit",

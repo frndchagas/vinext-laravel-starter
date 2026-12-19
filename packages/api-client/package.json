@@ -9,8 +9,8 @@
     "./testing": "./src/testing.ts"
   },
   "scripts": {
-    "generate": "orval --config ./orval.config.ts && bun run scripts/generate-response-contracts.mjs && bun fmt --print-width 100 src/generated",
-    "test": "vitest run",
+    "generate": "orval --config ./orval.config.ts && bun run scripts/generate-response-contracts.mjs && bun fmt --no-script --print-width 100 src/generated",
+    "test": "bun test",
     "typecheck": "bun check --no-script"
   },
   "dependencies": {
