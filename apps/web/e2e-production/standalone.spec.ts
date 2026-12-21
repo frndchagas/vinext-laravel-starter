@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("exercise the standalone Node, Caddy and Reverb topology", async ({ browser, page }) => {
+test("exercise the standalone Bun, Caddy and Reverb topology", async ({ browser, page }) => {
   const baseURL = process.env.E2E_BASE_URL;
   const email = process.env.E2E_PRODUCTION_EMAIL;
   const password = process.env.E2E_PRODUCTION_PASSWORD;

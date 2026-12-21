@@ -1,4 +1,4 @@
-# ADR 0007: Node container production topology
+# ADR 0007: Standalone Bun container production topology
 
 Status: accepted.
 Implementation: complete.

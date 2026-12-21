@@ -38,6 +38,6 @@ USER bun
 EXPOSE 3000
 
 HEALTHCHECK --interval=10s --timeout=5s --retries=6 \
-    CMD ["bun", "-e", "fetch(`http://127.0.0.1:${process.env.PORT ?? 3000}/`, { proxy: false }).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+    CMD ["bun", "-e", "fetch(`http://127.0.0.1:${process.env.PORT ?? 3000}/`, { proxy: false, signal: AbortSignal.timeout(4000) }).then((r) => { if (!r.ok) { console.error(`healthcheck failed: HTTP ${r.status}`); process.exit(1); } process.exit(0); }).catch((e) => { console.error(`healthcheck failed: ${e instanceof Error ? e.message : String(e)}`); process.exit(1); })"]
 
 CMD ["bun", "server.js"]
