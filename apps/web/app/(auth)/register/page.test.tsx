@@ -1,10 +1,11 @@
+import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
 
 import RegisterPage from "./page";
 
-vi.mock("next/navigation", () => ({
+void vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn<(href: string) => void>() }),
 }));
 
@@ -13,7 +14,9 @@ let client: QueryClient;
 function mountWithRegistration(registration: boolean) {
   vi.stubGlobal(
     "fetch",
-    vi.fn<typeof fetch>(async () => Response.json({ registration })),
+    vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(async () =>
+      Response.json({ registration }),
+    ),
   );
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(

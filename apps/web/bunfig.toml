@@ -1,0 +1,4 @@
+[test]
+environment = "jsdom"
+preload = ["./test/setup.ts"]
+pathIgnorePatterns = ["e2e/**", "e2e-production/**"]

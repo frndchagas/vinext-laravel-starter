@@ -1,7 +1,8 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { AdminUser, Me } from "@vinext-laravel-starter/api-client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import AdminUsersPage from "./page";
 
@@ -9,7 +10,7 @@ const session = vi.hoisted(() => ({
   me: undefined as Me | undefined,
 }));
 
-vi.mock("@/components/authenticated-shell", () => ({
+void vi.mock("@/components/authenticated-shell", () => ({
   useAuthenticatedUser: () => {
     if (session.me === undefined) throw new Error("No user in the test session.");
     return session.me;
@@ -60,16 +61,18 @@ const listResponse = (data: AdminUser[]) =>
 /** Stubs `fetch` with one handler and records every request that reached the API. */
 function stubApi(route: Route) {
   const requests: Array<{ method: string; url: URL; body: unknown }> = [];
-  const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
-    const url = new URL(input instanceof Request ? input.url : String(input), "http://app");
-    const method = (init?.method ?? "GET").toUpperCase();
-    if (url.pathname === "/sanctum/csrf-cookie") return new Response(null, { status: 204 });
+  const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(
+    async (input, init) => {
+      const url = new URL(input instanceof Request ? input.url : String(input), "http://app");
+      const method = (init?.method ?? "GET").toUpperCase();
+      if (url.pathname === "/sanctum/csrf-cookie") return new Response(null, { status: 204 });
 
-    const body = typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
-    const request = { body, method, url };
-    requests.push(request);
-    return route(request);
-  });
+      const body = typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
+      const request = { body, method, url };
+      requests.push(request);
+      return route(request);
+    },
+  );
   vi.stubGlobal("fetch", fetchMock);
 
   return requests;

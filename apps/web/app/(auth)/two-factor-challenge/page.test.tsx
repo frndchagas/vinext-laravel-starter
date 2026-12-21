@@ -1,10 +1,11 @@
+import { describe, expect, it, vi } from "bun:test";
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToString } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
 
 import TwoFactorChallengePage from "./page";
 
-vi.mock("next/navigation", () => ({
+void vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn<(href: string) => void>() }),
 }));
 

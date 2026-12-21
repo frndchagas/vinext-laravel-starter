@@ -1,11 +1,12 @@
+import { describe, expect, it, vi } from "bun:test";
+
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { getGetMeQueryKey, getGetRecoveryCodesQueryKey } from "@vinext-laravel-starter/api-client";
-import { describe, expect, it, vi } from "vitest";
 
 import { disconnectEcho } from "./echo";
 import { clearSession } from "./session";
 
-vi.mock("./echo", () => ({ disconnectEcho: vi.fn<() => void>() }));
+void vi.mock("./echo", () => ({ disconnectEcho: vi.fn<() => void>() }));
 
 describe("session boundaries", () => {
   it("removes private queries and mutation results before another User can observe them", async () => {

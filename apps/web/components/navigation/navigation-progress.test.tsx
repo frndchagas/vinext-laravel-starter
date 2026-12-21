@@ -1,5 +1,6 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
+
 import { act, cleanup, render, renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { onRouterTransitionStart } from "@/instrumentation-client";
 import {
@@ -12,7 +13,7 @@ import { NavigationProgress, useHoldNavigationProgress } from "./navigation-prog
 
 const navigation = vi.hoisted(() => ({ pathname: "/dashboard" }));
 
-vi.mock("next/navigation", () => ({
+void vi.mock("next/navigation", () => ({
   usePathname: () => navigation.pathname,
 }));
 

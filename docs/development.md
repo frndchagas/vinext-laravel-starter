@@ -45,7 +45,7 @@ GitHub Actions always runs the fast verification, dependency and secret checks o
 - serial Chromium E2E for auth, mail, Account settings, User administration and private channels;
 - a fresh source snapshot with isolated ports, migrations, contracts, build and proxy smoke tests;
 - the flattened consumer Template installed through the real Laravel Installer, followed by its consumer and production gates;
-- production image builds followed by migrations, readiness, canonical-host checks, a Chromium session over standalone Node/Caddy/Reverb and a PostgreSQL restore round-trip;
+- production image builds followed by migrations, readiness, canonical-host checks, a Chromium session over standalone Bun/Caddy/Reverb and a PostgreSQL restore round-trip;
 - Trivy scans fixable high and critical OS vulnerabilities in the application, proxy, Redis and PostgreSQL runtime images (plus PostgreSQL's bundled `gosu` binary) when Docker inputs change and on every complete run, while application library advisories stay in `dependency-audit.yml`;
 - Gitleaks, dependency review and OpenAPI breaking-change detection;
 - GitHub CodeQL default setup outside the repository workflow.
@@ -74,11 +74,11 @@ The web app uses shadcn/ui components with Base UI primitives and Tailwind CSS t
 
 Vinext 1.4.9 and `@vitejs/plugin-rsc` 0.5.41 are pinned together. The plugin binds encrypted Server Action captures to their action ID; Vinext requires plugin 0.5.37 or newer. Keep the pair coordinated even when the application has no Server Actions. See the [upstream security advisory](https://github.com/cloudflare/vinext/security/advisories/GHSA-8969-277p-8rrm).
 
-The experimental React Compiler runs through Oxc. Bun installs dependencies and runs workspace scripts; the Vite production build runs on Node 24 locally and in the web image builder. Every Vinext update must pass `vinext check`, production build and E2E.
+The experimental React Compiler runs through Oxc. Bun 1.5.0 installs dependencies, runs workspace scripts, builds the Vite production bundle and serves the standalone web image. Every Vinext update must pass `vinext check`, production build and E2E.
 
 The Laravel-root distribution excludes `apps/web` from Pint's directory traversal. Oxfmt owns frontend formatting, and the web build can replace its output while the PHP check runs. Laravel source files remain covered by Pint.
 
-Vitest and Testing Library cover fast component behavior. Playwright covers browser integration and runs axe WCAG A/AA checks on authenticated screens.
+`bun test` (with `jsdom`) and Testing Library cover fast component behavior. Playwright covers browser integration and runs axe WCAG A/AA checks on authenticated screens.
 
 ## Generated and runtime files
 
@@ -103,4 +103,4 @@ SMOKE_SOURCE_REF="$smoke_tree" bun run test:distribution
 
 The distribution builder rejects this override when release provenance variables are set. Local smoke output keeps its `development` provenance.
 
-Bun 1.5.0 is pinned in the workspace, CI and web image. Node types follow the production Node 24 runtime. The scoped Undici override keeps Scalar contract tooling on the patched 7.x release while jsdom uses 8.x. Recheck that override when upgrading Scalar.
+Bun 1.5.0 is pinned in the workspace, CI and web image (build and runtime). The scoped Undici override keeps Scalar contract tooling on the patched 7.x release while jsdom uses 8.x. Recheck that override when upgrading Scalar.

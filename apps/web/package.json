@@ -5,13 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev --host ${WEB_HOST:-127.0.0.1} --port ${WEB_PORT:-13000}",
-    "build": "vinext check && node node_modules/vite/bin/vite.js build",
+    "build": "vinext check && bun --bun vite build",
     "start": "vinext start --port ${WEB_PORT:-13000}",
     "format": "bun fmt --no-script .",
     "format:check": "bun fmt --no-script --check .",
     "lint": "bun lint --no-script --type-aware --max-warnings=0 .",
     "typecheck": "bun check --no-script",
-    "test": "vitest run",
+    "test": "bun test --parallel",
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install --with-deps chromium",
     "test:e2e:production": "playwright test --config playwright.production.config.ts"
@@ -42,6 +42,7 @@
     "@tailwindcss/postcss": "4.3.5",
     "@testing-library/jest-dom": "7.0.1",
     "@testing-library/react": "16.3.3",
+    "@types/bun": "1.5.0",
     "@types/node": "24.19.5",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
@@ -53,8 +54,7 @@
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
     "vite": "8.4.2",
-    "vite-tsconfig-paths": "6.1.1",
-    "vitest": "5.1.2"
+    "vite-tsconfig-paths": "6.1.1"
   },
   "packageManager": "bun@1.5.0"
 }

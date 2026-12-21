@@ -1,6 +1,7 @@
+import { afterEach, describe, expect, it } from "bun:test";
+
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { Users } from "lucide-react";
-import { afterEach, describe, expect, it } from "vitest";
 
 import { isNavigationInProgress, resetNavigationProgress } from "@/lib/navigation-progress";
 

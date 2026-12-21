@@ -1,6 +1,7 @@
+import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { Archive, Check, CircleOff, Pencil } from "lucide-react";
-import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { RowActions, RowPrimaryAction } from "./row-actions";
 

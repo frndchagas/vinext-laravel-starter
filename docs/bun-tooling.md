@@ -8,6 +8,8 @@ O desenvolvimento, o CI e as imagens que já usam Bun estão fixados na versão 
 
 `bun run typecheck` usa `bun check --no-script` nos workspaces TypeScript. A opção impede que um script chamado `check` substitua a checagem de tipos. O TypeScript continua instalado para as ferramentas de geração e o editor.
 
-`bun test` executa os testes dos scripts, dos contratos e de `packages/api-client` (compatibilidade nativa com Vitest no Bun 1.5). `apps/web` permanece no Vitest por depender de `jsdom`, aliases do Vite para `next/link` e `next/navigation`, `@testing-library/jest-dom/vitest` e isolamento de `vi.mock` por arquivo.
+`bun test` executa todos os testes JavaScript e TypeScript do repositório: scripts, contratos, `packages/api-client` e `apps/web`. Em `apps/web`, `bunfig.toml` configura `environment = "jsdom"`, `preload = ["./test/setup.ts"]` (com `@testing-library/jest-dom/matchers`, restauração automática de mocks e `Bun.plugin` para os aliases `next/link` e `next/navigation`) e ignora `e2e/**` e `e2e-production/**`. O script `test` roda `bun test --parallel`, garantindo isolamento por arquivo. O Vitest deixou de ser dependência do repositório.
+
+O build de produção do frontend (`vinext check && bun --bun vite build`) e os estágios `build` e `runtime` de `infra/docker/web/Dockerfile` executam em `oven/bun:1.5.0-alpine`, servindo `dist/standalone/server.js` como usuário não-root `bun` com `HEALTHCHECK` usando `fetch(..., { proxy: false })`.
 
 Consulte as [notas do Bun 1.5.0](https://bun.com/blog/bun-v1.5.0), a [documentação do formatador](https://bun.com/docs/format) e a [documentação do linter](https://bun.com/docs/lint).
