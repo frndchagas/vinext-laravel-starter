@@ -1,7 +1,8 @@
+import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { Me } from "@vinext-laravel-starter/api-client";
-import { afterEach, describe, expect, it, vi } from "vitest";
 
 import SettingsPage from "./page";
 
@@ -30,13 +31,13 @@ vi.hoisted(() => {
   });
 });
 
-vi.mock("next/navigation", () => ({
+void vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn<(href: string) => void>() }),
 }));
-vi.mock("@/components/authenticated-shell", () => ({
+void vi.mock("@/components/authenticated-shell", () => ({
   useAuthenticatedUser: () => me,
 }));
-vi.mock("@/lib/use-hydrated", () => ({ useHydrated: () => true }));
+void vi.mock("@/lib/use-hydrated", () => ({ useHydrated: () => true }));
 
 let client: QueryClient;
 

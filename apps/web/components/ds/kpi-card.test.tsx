@@ -1,6 +1,7 @@
+import { afterEach, describe, expect, it } from "bun:test";
+
 import { cleanup, render, screen } from "@testing-library/react";
 import { Users } from "lucide-react";
-import { afterEach, describe, expect, it } from "vitest";
 
 import { deltaContext, KpiCard } from "./kpi-card";
 

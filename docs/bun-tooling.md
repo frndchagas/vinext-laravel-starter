@@ -8,6 +8,8 @@ O desenvolvimento, o CI e as imagens que já usam Bun estão fixados na versão 
 
 `bun run typecheck` usa `bun check --no-script` nos workspaces TypeScript. A opção impede que um script chamado `check` substitua a checagem de tipos. O TypeScript continua instalado para as ferramentas de geração e o editor.
 
-`bun test` executa os testes dos scripts, dos contratos e de `packages/api-client` (compatibilidade nativa com Vitest no Bun 1.5). `apps/web` permanece no Vitest por depender de `jsdom`, aliases do Vite para `next/link` e `next/navigation`, `@testing-library/jest-dom/vitest` e isolamento de `vi.mock` por arquivo.
+Os testes JavaScript e TypeScript do repositório rodam no runner nativo `bun test`: use `bun run --filter web test` para a suíte do frontend (carregando `apps/web/bunfig.toml` com `environment = "jsdom"`, `preload = ["./test/setup.ts"]`, `@testing-library/jest-dom/matchers`, restauração automática de mocks, `Bun.plugin` para os aliases `next/link` e `next/navigation`, e exclusão de `e2e/**` e `e2e-production/**`, via `bun test --parallel`), `bun run --filter @vinext-laravel-starter/api-client test` para o cliente API e `bun test scripts/*.test.mjs contracts/http/generate-operations.test.mjs contracts/realtime/generate.test.mjs` para scripts e contratos da raiz. O Vitest deixou de ser dependência do repositório.
+
+O build de produção do frontend (`vinext check && bun --bun vite build`) e os estágios `build` e `runtime` de `infra/docker/web/Dockerfile` executam em `oven/bun:1.5.0-alpine`, servindo `dist/standalone/server.js` como usuário não-root `bun` com `HEALTHCHECK` usando `fetch(..., { proxy: false, signal: AbortSignal.timeout(4000) })` e diagnóstico explícito em `stderr`.
 
 Consulte as [notas do Bun 1.5.0](https://bun.com/blog/bun-v1.5.0), a [documentação do formatador](https://bun.com/docs/format) e a [documentação do linter](https://bun.com/docs/lint).

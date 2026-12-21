@@ -1,8 +1,9 @@
+import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { Me } from "@vinext-laravel-starter/api-client";
 import type { ReactNode } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AuthenticatedShell, useNavigationHighlight } from "./authenticated-shell";
 
@@ -12,7 +13,7 @@ const navigation = vi.hoisted(() => ({
   replace: vi.fn<(href: string) => void>(),
 }));
 
-vi.mock("next/navigation", () => ({
+void vi.mock("next/navigation", () => ({
   usePathname: () => navigation.pathname,
   useRouter: () => ({ push: navigation.push, replace: navigation.replace }),
 }));
@@ -42,18 +43,20 @@ function stubApi(routes: Record<string, unknown>) {
   const requests: Array<{ method: string; path: string }> = [];
   vi.stubGlobal(
     "fetch",
-    vi.fn<typeof fetch>(async (input, init) => {
-      const url = new URL(
-        typeof input === "string" ? input : input instanceof URL ? input.href : input.url,
-        "http://localhost",
-      );
-      requests.push({ method: init?.method ?? "GET", path: url.pathname });
-      const body = routes[url.pathname];
-      if (body === null) return new Response(null, { status: 204 });
-      return body === undefined
-        ? Response.json({ status: 404, title: "Not Found", type: "about:blank" }, { status: 404 })
-        : Response.json(body);
-    }),
+    vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(
+      async (input, init) => {
+        const url = new URL(
+          typeof input === "string" ? input : input instanceof URL ? input.href : input.url,
+          "http://localhost",
+        );
+        requests.push({ method: init?.method ?? "GET", path: url.pathname });
+        const body = routes[url.pathname];
+        if (body === null) return new Response(null, { status: 204 });
+        return body === undefined
+          ? Response.json({ status: 404, title: "Not Found", type: "about:blank" }, { status: 404 })
+          : Response.json(body);
+      },
+    ),
   );
   return requests;
 }
@@ -90,7 +93,9 @@ describe("AuthenticatedShell", () => {
   it("shows the app frame as a skeleton while confirming the session, without a loading screen", () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn<typeof fetch>(() => new Promise<Response>(() => undefined)),
+      vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(
+        () => new Promise<Response>(() => undefined),
+      ),
     );
     mount();
 
@@ -268,7 +273,7 @@ describe("AuthenticatedShell", () => {
   it("sends an unauthenticated session to the login", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn<typeof fetch>(async () =>
+      vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(async () =>
         Response.json(
           { status: 401, title: "Unauthenticated", type: "about:blank" },
           { status: 401 },
@@ -335,7 +340,7 @@ describe("AuthenticatedShell", () => {
   it("shows the session error with a retry when Laravel does not answer", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn<typeof fetch>(async () => {
+      vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(async () => {
         throw new TypeError("Failed to fetch");
       }),
     );

@@ -59,11 +59,11 @@ The web app uses shadcn/ui components with Base UI primitives and Tailwind CSS t
 
 Vinext 1.4.9 and `@vitejs/plugin-rsc` 0.5.41 are pinned together. The plugin binds encrypted Server Action captures to their action ID; Vinext requires plugin 0.5.37 or newer. Keep the pair coordinated even when the application has no Server Actions. See the [upstream security advisory](https://github.com/cloudflare/vinext/security/advisories/GHSA-8969-277p-8rrm).
 
-The experimental React Compiler runs through Oxc. Bun installs dependencies and runs workspace scripts; the Vite production build runs on Node 24 locally and in the web image builder. Every Vinext update must pass `vinext check`, production build and E2E.
+The experimental React Compiler runs through Oxc. Bun 1.5.0 installs dependencies, runs workspace scripts, builds the Vite production bundle and serves the standalone web image. Every Vinext update must pass `vinext check`, production build and E2E.
 
 Pint excludes `apps/web` from directory traversal. Oxfmt owns frontend formatting, and the web build can replace its output while the PHP check runs. Laravel source files remain covered by Pint.
 
-Vitest and Testing Library cover fast component behavior. Playwright covers browser integration and runs axe WCAG A/AA checks on authenticated screens.
+`bun test` (with `jsdom`) and Testing Library cover fast component behavior. Playwright covers browser integration and runs axe WCAG A/AA checks on authenticated screens.
 
 ## Generated and runtime files
 

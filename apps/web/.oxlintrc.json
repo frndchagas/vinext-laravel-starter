@@ -40,12 +40,7 @@
     "import/no-unassigned-import": [
       "deny",
       {
-        "allow": [
-          "**/*.css",
-          "@fontsource-variable/manrope",
-          "@fontsource-variable/newsreader",
-          "@testing-library/jest-dom/vitest"
-        ]
+        "allow": ["**/*.css", "@fontsource-variable/manrope", "@fontsource-variable/newsreader"]
       }
     ],
     "react/react-in-jsx-scope": "off"

@@ -6,7 +6,7 @@ The browser uses one origin published by Caddy:
 
 ```text
 browser -> Caddy
-             ├── /                         -> Vinext on Node
+             ├── /                         -> Vinext on Bun
              ├── /api/*, /sanctum/*, /up, /ready -> Laravel
              └── /ws/*                    -> Reverb, with /ws stripped
 

@@ -1,6 +1,7 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
+
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import type { Me } from "@vinext-laravel-starter/api-client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import DashboardPage from "./page";
 
@@ -8,7 +9,7 @@ const session = vi.hoisted(() => ({
   me: undefined as Me | undefined,
 }));
 
-vi.mock("@/components/authenticated-shell", () => ({
+void vi.mock("@/components/authenticated-shell", () => ({
   useAuthenticatedUser: () => {
     if (session.me === undefined) throw new Error("No user in the test session.");
     return session.me;
@@ -35,7 +36,7 @@ const echo = vi.hoisted(() => {
   };
 });
 
-vi.mock("@/lib/echo", () => ({
+void vi.mock("@/lib/echo", () => ({
   getEcho: () => echo,
 }));
 

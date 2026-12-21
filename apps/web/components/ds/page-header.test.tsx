@@ -1,6 +1,7 @@
+import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Upload } from "lucide-react";
-import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Button } from "@/components/ui/button";
 

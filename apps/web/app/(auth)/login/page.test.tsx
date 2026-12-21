@@ -1,12 +1,13 @@
+import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
 
 import LoginPage from "./page";
 
 let search = "";
 
-vi.mock("next/navigation", () => ({
+void vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn<(href: string) => void>() }),
   useSearchParams: () => new URLSearchParams(search),
 }));
@@ -15,7 +16,8 @@ let client: QueryClient;
 
 function mount(response: () => Promise<Response>, query = "") {
   search = query;
-  const fetchMock = vi.fn<typeof fetch>(response);
+  const fetchMock =
+    vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>(response);
   vi.stubGlobal("fetch", fetchMock);
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
