@@ -59,7 +59,8 @@ cleanup() {
         "$login_body_file" \
         "$readiness_body_file" \
         "$readiness_headers_file" \
-        "$robots_body_file"
+        "$robots_body_file" \
+        "$backup_root"/build-*.log
     rmdir "$backup_root" 2>/dev/null || true
 }
 
@@ -107,12 +108,48 @@ build_image() {
     esac
 }
 
-build_image api
-build_image api-nginx
-build_image proxy
-build_image web --build-arg "NEXT_PUBLIC_REVERB_APP_KEY=$REVERB_APP_KEY"
-build_image postgres
-build_image redis
+# CI builds the images at the same time. A local run builds them one by one,
+# because six builds together can exhaust the memory of a Docker Desktop VM.
+build_names=()
+build_pids=()
+
+start_build() {
+    if [[ -z "${SMOKE_BUILDX_CACHE:-}" ]]; then
+        build_image "$@"
+        return
+    fi
+
+    build_image "$@" >"$backup_root/build-$1.log" 2>&1 &
+    build_names+=("$1")
+    build_pids+=("$!")
+}
+
+# Prints each build log in full and fails when any build failed.
+finish_builds() {
+    local failed=0 index status
+
+    [[ -n "${SMOKE_BUILDX_CACHE:-}" ]] || return 0
+
+    for index in "${!build_pids[@]}"; do
+        status=0
+        wait "${build_pids[$index]}" || status=$?
+        cat "$backup_root/build-${build_names[$index]}.log"
+        if ((status != 0)); then
+            echo "The ${build_names[$index]} image build failed with status $status." >&2
+            failed=1
+        fi
+    done
+
+    return "$failed"
+}
+
+start_build api
+start_build api-nginx
+start_build proxy
+start_build web --build-arg "NEXT_PUBLIC_REVERB_APP_KEY=$REVERB_APP_KEY"
+start_build postgres
+start_build redis
+finish_builds
 
 "${compose[@]}" up --detach --no-build --wait
 

@@ -27,11 +27,9 @@ RUN composer dump-autoload \
 
 FROM php:8.3.37-fpm-alpine3.24 AS runtime
 
-# The production smoke build passes a new value on every run, so this upgrade
-# never comes from the build cache. Builds without it behave as before.
-ARG APK_UPGRADE_CACHE_BUST
-RUN apk upgrade --no-cache \
-    && apk add --no-cache libpq \
+# Compile the PHP extensions before the package upgrade, so the smoke build can
+# take this layer from the build cache.
+RUN apk add --no-cache libpq \
     && apk add --no-cache --virtual .build-dependencies \
         $PHPIZE_DEPS \
         linux-headers \
@@ -45,6 +43,11 @@ RUN apk upgrade --no-cache \
     && pecl install redis-6.2.0 \
     && docker-php-ext-enable redis \
     && apk del .build-dependencies
+
+# The production smoke build passes a new value on every run, so this upgrade
+# never comes from the build cache. Builds without it behave as before.
+ARG APK_UPGRADE_CACHE_BUST
+RUN apk upgrade --no-cache
 
 WORKDIR /var/www/html
 
