@@ -1,4 +1,4 @@
-FROM alpine:3.25.0
+FROM alpine:3.25.1
 
 # The production smoke build passes a new value on every run, so this upgrade
 # never comes from the build cache. Builds without it behave as before.
