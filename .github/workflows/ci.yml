@@ -69,7 +69,7 @@ jobs:
         with:
           bun-version: 1.5.0
 
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: "8.5"
           extensions: pdo_sqlite, pcntl
@@ -163,7 +163,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ matrix.php }}
           extensions: pdo_pgsql, redis, pcntl
@@ -207,7 +207,7 @@ jobs:
         with:
           bun-version: 1.5.0
 
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: "8.5"
           extensions: pdo_pgsql, redis, pcntl
@@ -304,7 +304,7 @@ jobs:
         with:
           bun-version: 1.5.0
 
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: "8.3"
           extensions: pdo_pgsql, redis, pcntl
@@ -337,7 +337,7 @@ jobs:
         with:
           bun-version: 1.5.0
 
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: "8.3"
           extensions: pdo_sqlite, redis, pcntl
@@ -370,7 +370,7 @@ jobs:
         with:
           bun-version: 1.5.0
 
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: "8.3"
           coverage: none
@@ -537,7 +537,7 @@ jobs:
             base/contracts/http/openapi/openapi.yaml contracts/http/openapi/openapi.yaml \
             .openapi-compat/base.json .openapi-compat/revision.json
       - name: Detect breaking API changes
-        uses: oasdiff/oasdiff-action/breaking@4fc02a4f34e165ff69cb89d6f3e3794f6afeeb7a # v0.2.5
+        uses: oasdiff/oasdiff-action/breaking@3fe3c9d05cf99c7b9e85983096bba7cfada9d1d9 # v0.2.8
         with:
           base: .openapi-compat/base.json
           revision: .openapi-compat/revision.json
