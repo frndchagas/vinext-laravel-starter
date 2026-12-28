@@ -14,7 +14,7 @@ RUN CGO_ENABLED=0 go build \
     -o /usr/bin/caddy \
     .
 
-FROM alpine:3.25.0
+FROM alpine:3.25.1
 
 # Before the package upgrade, which always runs again in the smoke build: a
 # layer after it would never come from the build cache and Caddy would be
